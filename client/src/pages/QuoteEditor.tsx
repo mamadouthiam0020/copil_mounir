@@ -784,7 +784,7 @@ export default function QuoteEditor() {
         {/* Sidebar */}
         <div className="space-y-5 xl:sticky xl:top-24 xl:self-start">
           <section className="card overflow-hidden">
-            <div className="border-b border-line bg-gradient-to-r from-navy-950 to-navy-800 px-5 py-4 text-white">
+            <div className="border-b border-line bg-navy-900 px-5 py-4 text-white">
               <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-gold-300">Récapitulatif</p>
               <p className="mt-1 text-[15px] font-bold">{quoteNumber || 'Nouveau devis'}</p>
               <p className="mt-0.5 text-[10.5px] text-white/50">Total TTC</p>
@@ -830,10 +830,6 @@ export default function QuoteEditor() {
               <Button className="w-full" icon={saving ? undefined : Save} loading={saving} onClick={() => save()}>
                 {isNew ? 'Créer le devis' : 'Enregistrer les modifications'}
               </Button>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Button variant="secondary" size="sm" icon={Download} onClick={downloadPdf}>Télécharger</Button>
-                <Button variant="secondary" size="sm" icon={Printer} onClick={print}>Imprimer</Button>
-              </div>
             </div>
 
             {!isNew ? (

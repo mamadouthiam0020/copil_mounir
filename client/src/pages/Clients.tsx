@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ArrowUpRight, Building2, CalendarClock, FolderKanban, LayoutGrid, List,
-  Mail, Phone, Plus, SearchX, Sparkles, Target, UsersRound,
+  ArrowUpRight, Building2, FolderKanban, LayoutGrid, List,
+  Mail, Phone, Plus, SearchX, Sparkles, UsersRound,
 } from 'lucide-react';
 import { PageError, PageHeader, PageLoading } from '@/components/layout/AppShell';
 import { StatCard } from '@/components/StatCard';
@@ -32,6 +32,7 @@ const PRIORITY_TONE: Record<string, 'red' | 'amber' | 'blue' | 'slate'> = {
 export default function Clients() {
   const { canManage } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -72,6 +73,16 @@ export default function Clients() {
 
   useEffect(() => { setPage(1); }, [search, status, owner, sort]);
 
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setSelected(null);
+      setModalOpen(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('new');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
   const stats = useMemo(() => ({
     total: clients.length,
     actifs: clients.filter((client) => client.status === 'actif').length,
@@ -84,7 +95,7 @@ export default function Clients() {
   const openEdit = (client: Client) => { setSelected(client); setModalOpen(true); };
 
   if (loading) {
-    return <PageLoading eyebrow="Relation client" title="Clients & Programmes" cards={5} />;
+    return <PageLoading eyebrow="Relation client" title="Clients & Programmes" cards={3} />;
   }
 
   if (error || !data) {
@@ -106,12 +117,10 @@ export default function Clients() {
         actions={canManage ? <Button variant="gold" icon={Plus} onClick={openNew}>Nouveau client</Button> : undefined}
       />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="Clients" value={stats.total} icon={UsersRound} tone="navy" sub="Portefeuille total" />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <StatCard label="Clients" value={stats.total} icon={UsersRound} tone="navy" sub={`${stats.prospects} prospect${stats.prospects > 1 ? 's' : ''} à convertir`} />
         <StatCard label="Comptes actifs" value={stats.actifs} icon={Building2} tone="green" sub="Relation en cours" />
-        <StatCard label="Prospects" value={stats.prospects} icon={Target} tone="gold" sub="À convertir" />
         <StatCard label="Programmes liés" value={stats.projects} icon={FolderKanban} tone="blue" sub="Tous clients confondus" />
-        <StatCard label="Tâches ouvertes" value={stats.tasks} icon={CalendarClock} tone="amber" sub="Sur les dossiers clients" />
       </div>
 
       <div className="card p-3.5 sm:p-4">
@@ -125,10 +134,6 @@ export default function Clients() {
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <select className="select w-auto min-w-0 max-w-full sm:min-w-[132px]" value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filtrer par statut">
-              <option value="">Tous les statuts</option>
-              {Object.entries(CLIENT_STATUS_META).map(([value, meta]) => <option key={value} value={value}>{meta.label}</option>)}
-            </select>
             <select className="select w-auto min-w-0 max-w-full sm:min-w-[150px]" value={owner} onChange={(event) => setOwner(event.target.value)} aria-label="Filtrer par responsable">
               <option value="">Tous responsables</option>
               {users.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
@@ -178,9 +183,9 @@ export default function Clients() {
         <>
           <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {paged.map((client) => (
-              <article key={client.id} className="card group flex flex-col p-4 transition hover:-translate-y-0.5 hover:border-navy-200 hover:shadow-lift">
+              <article key={client.id} className="card group flex flex-col p-4 transition hover:border-navy-200">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-navy-800 to-navy-950 text-[13px] font-extrabold text-gold-300 shadow-sm">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-800 text-[13px] font-extrabold text-gold-300">
                     {(client.company || client.name).slice(0, 2).toUpperCase()}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -334,14 +339,6 @@ export default function Clients() {
           <Pagination page={page} pages={pages} onChange={setPage} total={filtered.length} />
         </div>
       )}
-
-      <div className="card flex flex-wrap items-center gap-3 border-gold-200/70 bg-gradient-to-r from-gold-50/70 via-white to-white px-4 py-3.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-navy-950"><Target size={15} /></span>
-        <p className="min-w-0 flex-1 text-[11px] text-slate-500">
-          <strong className="text-navy-900">Priorité commerciale :</strong> {stats.prospects} prospect{stats.prospects > 1 ? 's' : ''} à convertir et {clients.filter((client) => client.next_action_date && client.next_action_date <= new Date().toISOString().slice(0, 10)).length} relance{clients.filter((client) => client.next_action_date && client.next_action_date <= new Date().toISOString().slice(0, 10)).length > 1 ? 's' : ''} arrivée{clients.filter((client) => client.next_action_date && client.next_action_date <= new Date().toISOString().slice(0, 10)).length > 1 ? 's' : ''} à échéance.
-        </p>
-        {canManage ? <Button variant="secondary" size="sm" icon={Plus} onClick={openNew}>Ajouter un compte</Button> : null}
-      </div>
 
       <ClientModal
         open={modalOpen}

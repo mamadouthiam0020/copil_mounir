@@ -6,6 +6,7 @@ import {
   searchRegex, syncProjectProgress, todayISO, uid,
 } from '../utils.js';
 import { authorize } from '../auth.js';
+import { TASK_ENRICH } from '../pipelines.js';
 
 export const tasksRouter = Router();
 
@@ -34,23 +35,6 @@ const taskSchema = z.object({
 
 const TASK_FIELDS = ['title', 'description', 'status', 'priority', 'assignee_id', 'client_id', 'project_id',
   'start_date', 'due_date', 'progress', 'attachments'];
-
-const TASK_ENRICH = [
-  { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-  { $lookup: { from: 'projects', localField: 'project_id', foreignField: 'id', as: '_project' } },
-  { $lookup: { from: 'users', localField: 'assignee_id', foreignField: 'id', as: '_assignee' } },
-  {
-    $addFields: {
-      client_name: { $ifNull: [{ $arrayElemAt: ['$_client.name', 0] }, null] },
-      client_company: { $ifNull: [{ $arrayElemAt: ['$_client.company', 0] }, null] },
-      project_name: { $ifNull: [{ $arrayElemAt: ['$_project.name', 0] }, null] },
-      assignee_name: { $ifNull: [{ $arrayElemAt: ['$_assignee.name', 0] }, null] },
-      assignee_color: { $ifNull: [{ $arrayElemAt: ['$_assignee.avatar_color', 0] }, null] },
-      assignee_role: { $ifNull: [{ $arrayElemAt: ['$_assignee.role', 0] }, null] },
-    },
-  },
-  { $unset: ['_client', '_project', '_assignee', '_id'] },
-];
 
 const mapTask = (row) => enrichTask(row);
 

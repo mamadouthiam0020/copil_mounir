@@ -30,9 +30,7 @@ export function StatCard({ label, value, icon: Icon, sub, tone = 'navy', to, loa
         <span className={cn('stat-icon', TONES[tone])}>
           <Icon size={18} strokeWidth={1.9} />
         </span>
-        {to ? (
-          <ArrowUpRight size={14} className="text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-gold-500" />
-        ) : null}
+        {to ? <ArrowUpRight size={14} className="text-slate-300 transition-colors group-hover:text-gold-500" /> : null}
       </div>
       <p className="mt-3.5 text-[10px] font-bold uppercase tracking-[0.1em] text-slate-400">{label}</p>
       {loading ? (
@@ -46,7 +44,7 @@ export function StatCard({ label, value, icon: Icon, sub, tone = 'navy', to, loa
 
   if (to) {
     return (
-      <Link to={to} className="group card block p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-navy-200 hover:shadow-lift sm:p-5">
+      <Link to={to} className="group card block p-4 transition-colors hover:border-navy-200 sm:p-5">
         {content}
       </Link>
     );

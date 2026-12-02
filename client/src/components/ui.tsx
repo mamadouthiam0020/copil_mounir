@@ -94,7 +94,7 @@ export function Progress({ value, tone = 'navy', className, height = 'h-1.5' }: 
   return (
     <div className={cn('w-full overflow-hidden rounded-full bg-slate-100', height, className)}>
       <div
-        className={cn('h-full rounded-full transition-all duration-500', colors[tone])}
+        className={cn('h-full rounded-full transition-[width] duration-300', colors[tone])}
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
       />
     </div>
@@ -138,9 +138,8 @@ export function EmptyState({
 }: { icon?: LucideIcon; title: string; description?: string; action?: ReactNode; compact?: boolean }) {
   return (
     <div className={cn('flex flex-col items-center justify-center text-center', compact ? 'py-8' : 'py-14')}>
-      <div className="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-gradient-to-br from-white to-navy-50 text-navy-500 shadow-sm">
-        <Icon size={24} strokeWidth={1.7} />
-        <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-white bg-gold-400" />
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-navy-50 text-navy-600">
+        <Icon size={22} strokeWidth={1.7} />
       </div>
       <p className="text-[14px] font-semibold text-navy-900">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted">{description}</p> : null}
@@ -227,32 +226,6 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 }
 
 /* --------------------------------- Helpers --------------------------------- */
-
-export function Spinner({ label = 'Chargement…' }: { label?: string }) {
-  return (
-    <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 text-muted">
-      <Loader2 size={26} className="animate-spin text-navy-600" />
-      <span className="text-xs font-medium">{label}</span>
-    </div>
-  );
-}
-
-export function SkeletonRows({ rows = 5 }: { rows?: number }) {
-  return (
-    <div className="space-y-3 p-4">
-      {Array.from({ length: rows }).map((_, index) => (
-        <div key={index} className="flex items-center gap-4">
-          <div className="skeleton h-9 w-9 rounded-full" />
-          <div className="flex-1 space-y-2">
-            <div className="skeleton h-3 w-1/3" />
-            <div className="skeleton h-2.5 w-1/2" />
-          </div>
-          <div className="skeleton h-6 w-20 rounded-full" />
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export function SectionHeading({ title, subtitle, action, className }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string }) {
   return (

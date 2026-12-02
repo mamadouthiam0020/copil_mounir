@@ -66,10 +66,6 @@ export async function revokeAccessToken(payload) {
   );
 }
 
-export async function bumpTokenVersion(userId) {
-  await collection('users').updateOne({ id: userId }, { $inc: { token_version: 1 } });
-}
-
 function parseCookies(header = '') {
   return header.split(';').reduce((acc, part) => {
     const [key, ...rest] = part.trim().split('=');
@@ -177,9 +173,6 @@ export function authorize(...roles) {
     next();
   };
 }
-
-export const canManageRoles = ['SUPER_ADMIN', 'ADMIN', 'MANAGER'];
-export const adminRoles = ['SUPER_ADMIN', 'ADMIN'];
 
 export function validate(schema) {
   return (req, res, next) => {

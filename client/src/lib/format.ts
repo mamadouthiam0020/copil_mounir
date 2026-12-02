@@ -53,17 +53,12 @@ export function timeAgo(value?: string | null): string {
   return formatDate(value, 'short');
 }
 
-export function monthLabel(value: string): string {
-  const date = toDate(value);
-  return date ? `${MONTHS_LONG[date.getMonth()]} ${date.getFullYear()}` : value;
-}
-
 export function todayISO(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export function daysUntil(value?: string | null): number | null {
+function daysUntil(value?: string | null): number | null {
   if (!value) return null;
   const target = toDate(value);
   if (!target) return null;
@@ -82,16 +77,6 @@ export function relativeDay(value?: string | null): string {
   return formatDate(value, 'short');
 }
 
-export function initials(name?: string | null): string {
-  if (!name) return '?';
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
-}
-
 export function firstName(name?: string | null): string {
   return name?.split(' ')[0] || 'vous';
 }
@@ -108,8 +93,4 @@ export function greeting(): string {
   if (h < 12) return 'Bonjour';
   if (h < 18) return 'Bon après-midi';
   return 'Bonsoir';
-}
-
-export function clamp(value: number, min = 0, max = 100): number {
-  return Math.min(max, Math.max(min, value));
 }

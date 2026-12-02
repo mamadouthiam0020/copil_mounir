@@ -1,10 +1,8 @@
 import { collection } from './db.js';
 
 const MANAGEMENT_ROLES = ['SUPER_ADMIN', 'ADMIN', 'MANAGER'];
-const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN'];
 
 export const isManager = (user) => MANAGEMENT_ROLES.includes(user?.role);
-export const isAdmin = (user) => ADMIN_ROLES.includes(user?.role);
 export const isEmployee = (user) => user?.role === 'EMPLOYEE';
 
 const unique = (values) => [...new Set(values.filter(Boolean))];

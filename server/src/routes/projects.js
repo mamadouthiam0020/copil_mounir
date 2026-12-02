@@ -6,7 +6,8 @@ import {
   nowISO, parsePagination, searchRegex, todayISO, uid,
 } from '../utils.js';
 import { authorize } from '../auth.js';
-import { canAccessProject } from '../access.js';
+import { accessibleProjectIds, canAccessProject } from '../access.js';
+import { PROJECT_ENRICH } from '../pipelines.js';
 
 const meta = (req) => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
 
@@ -34,20 +35,6 @@ const projectSchema = z.object({
 const PROJECT_FIELDS = ['name', 'code', 'client_id', 'description', 'needs', 'objectives', 'budget', 'start_date',
   'due_date', 'manager_id', 'status', 'progress', 'quote_id'];
 
-const PROJECT_ENRICH = [
-  { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-  { $lookup: { from: 'users', localField: 'manager_id', foreignField: 'id', as: '_manager' } },
-  {
-    $addFields: {
-      client_name: { $ifNull: [{ $arrayElemAt: ['$_client.name', 0] }, null] },
-      client_company: { $ifNull: [{ $arrayElemAt: ['$_client.company', 0] }, null] },
-      manager_name: { $ifNull: [{ $arrayElemAt: ['$_manager.name', 0] }, null] },
-      manager_color: { $ifNull: [{ $arrayElemAt: ['$_manager.avatar_color', 0] }, null] },
-    },
-  },
-  { $unset: ['_client', '_manager', '_id'] },
-];
-
 const mapProject = (row) => enrichProject(row);
 
 async function findProject(id) {
@@ -56,11 +43,6 @@ async function findProject(id) {
     ...PROJECT_ENRICH,
   ]).toArray();
   return project;
-}
-
-async function employeeProjectIds(userId) {
-  const ids = await collection('tasks').distinct('project_id', { assignee_id: userId, project_id: { $ne: null } });
-  return ids.filter(Boolean);
 }
 
 projectsRouter.get('/', async (req, res) => {
@@ -76,8 +58,8 @@ projectsRouter.get('/', async (req, res) => {
 
   const filter = {};
   if (req.user.role === 'EMPLOYEE') {
-    const ids = await employeeProjectIds(req.user.id);
-    filter.$or = [{ manager_id: req.user.id }, { id: { $in: ids } }];
+    // Projets managés par l'employé + projets sur lesquels il a une tâche.
+    filter.id = { $in: await accessibleProjectIds(req.user) };
   }
   if (status) filter.status = { $in: status.split(',').filter(Boolean) };
   if (clientId) filter.client_id = clientId;

@@ -173,14 +173,13 @@ export default function ClientDetail() {
   return (
     <div className="space-y-5">
       <button type="button" onClick={() => navigate('/clients')} className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500 transition hover:text-navy-800">
-        <ArrowLeft size={14} /> Clients & Programmes
+        <ArrowLeft size={14} /> Clients
       </button>
 
       <div className="card relative overflow-hidden">
-        <div className="h-1.5 w-full bg-gradient-to-r from-navy-900 via-navy-700 to-gold-500" />
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
           <div className="flex min-w-0 items-start gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 text-[17px] font-extrabold text-gold-300 shadow-lift">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-800 text-[17px] font-extrabold text-gold-300">
               {displayName.slice(0, 2).toUpperCase()}
             </span>
             <div className="min-w-0">
@@ -423,7 +422,7 @@ export default function ClientDetail() {
                   key={project.id}
                   type="button"
                   onClick={() => { setSelectedProject(project); setProjectOpen(true); }}
-                  className="card group p-4 text-left transition hover:-translate-y-0.5 hover:border-navy-200 hover:shadow-lift"
+                  className="card group p-4 text-left transition hover:border-navy-200"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

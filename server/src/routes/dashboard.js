@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { collection } from '../db.js';
-import { visibleClientFilter, visibleClientIds } from '../access.js';
+import { accessibleProjectIds, visibleClientFilter, visibleClientIds } from '../access.js';
 import { addDays, daysUntil, enrichProject, enrichQuote, enrichTask, todayISO } from '../utils.js';
+import { PROJECT_ENRICH, QUOTE_CLIENT_ENRICH, TASK_ENRICH } from '../pipelines.js';
 
 export const dashboardRouter = Router();
 
@@ -18,45 +19,14 @@ function buildMonths(count = 6) {
   return out;
 }
 
-const PROJECT_LOOKUPS = [
-  { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-  { $lookup: { from: 'users', localField: 'manager_id', foreignField: 'id', as: '_manager' } },
-  {
-    $addFields: {
-      client_name: { $ifNull: [{ $arrayElemAt: ['$_client.name', 0] }, null] },
-      client_company: { $ifNull: [{ $arrayElemAt: ['$_client.company', 0] }, null] },
-      manager_name: { $ifNull: [{ $arrayElemAt: ['$_manager.name', 0] }, null] },
-      manager_color: { $ifNull: [{ $arrayElemAt: ['$_manager.avatar_color', 0] }, null] },
-    },
-  },
-  { $unset: ['_client', '_manager', '_id'] },
-];
-
-const TASK_LOOKUPS = [
-  { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-  { $lookup: { from: 'projects', localField: 'project_id', foreignField: 'id', as: '_project' } },
-  { $lookup: { from: 'users', localField: 'assignee_id', foreignField: 'id', as: '_assignee' } },
-  {
-    $addFields: {
-      client_name: { $ifNull: [{ $arrayElemAt: ['$_client.name', 0] }, null] },
-      client_company: { $ifNull: [{ $arrayElemAt: ['$_client.company', 0] }, null] },
-      project_name: { $ifNull: [{ $arrayElemAt: ['$_project.name', 0] }, null] },
-      assignee_name: { $ifNull: [{ $arrayElemAt: ['$_assignee.name', 0] }, null] },
-      assignee_color: { $ifNull: [{ $arrayElemAt: ['$_assignee.avatar_color', 0] }, null] },
-    },
-  },
-  { $unset: ['_client', '_project', '_assignee', '_id'] },
-];
-
 export async function loadProjects(user) {
   const filter = {};
   if (user.role === 'EMPLOYEE') {
-    const ids = await collection('tasks').distinct('project_id', { assignee_id: user.id, project_id: { $ne: null } });
-    filter.$or = [{ manager_id: user.id }, { id: { $in: ids.filter(Boolean) } }];
+    filter.id = { $in: await accessibleProjectIds(user) };
   }
   const rows = await collection('projects').aggregate([
     { $match: filter },
-    ...PROJECT_LOOKUPS,
+    ...PROJECT_ENRICH,
     { $sort: { due_date: 1 } },
   ]).toArray();
   return rows.map((p) => enrichProject(p));
@@ -66,7 +36,7 @@ export async function loadTasks(user) {
   const filter = user.role === 'EMPLOYEE' ? { assignee_id: user.id } : {};
   const rows = await collection('tasks').aggregate([
     { $match: filter },
-    ...TASK_LOOKUPS,
+    ...TASK_ENRICH,
     { $sort: { due_date: 1 } },
   ]).toArray();
   return rows.map((t) => enrichTask(t));
@@ -75,9 +45,7 @@ export async function loadTasks(user) {
 export async function loadQuotes(user) {
   if (user?.role === 'EMPLOYEE') return [];
   const rows = await collection('quotes').aggregate([
-    { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-    { $addFields: { client_company: { $ifNull: [{ $arrayElemAt: ['$_client.company', 0] }, null] } } },
-    { $unset: ['_client', '_id'] },
+    ...QUOTE_CLIENT_ENRICH,
     { $sort: { issue_date: -1 } },
   ]).toArray();
   return rows.map((q) => enrichQuote(q));
@@ -243,4 +211,4 @@ dashboardRouter.get('/', async (req, res) => {
   });
 });
 
-export { MONTHS_FR, buildMonths };
+export { buildMonths };

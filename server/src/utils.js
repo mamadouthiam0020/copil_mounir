@@ -15,7 +15,7 @@ export const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-export const toDateOnly = (date) => {
+const toDateOnly = (date) => {
   const d = new Date(date);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
@@ -32,9 +32,6 @@ export function daysUntil(dateISO) {
   const today = new Date(`${todayISO()}T12:00:00`).getTime();
   return Math.round((target - today) / 86400000);
 }
-
-export const canManage = (user) => ['SUPER_ADMIN', 'ADMIN', 'MANAGER'].includes(user?.role);
-export const isAdmin = (user) => ['SUPER_ADMIN', 'ADMIN'].includes(user?.role);
 
 export const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const asString = (value) => {
@@ -195,13 +192,6 @@ export function parseDataUri(value, { maxBytes = 6_000_000, allowedMimes = ALLOW
     data: `data:${match[1].toLowerCase()};base64,${buffer.toString('base64')}`,
   };
 }
-
-/** Empêche l’interprétation des cellules comme formules dans Excel/Sheets. */
-export const neutralizeCsvCell = (value) => {
-  const text = String(value ?? '');
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return `"${safe.replace(/"/g, '""')}"`;
-};
 
 export async function addTimelineEntry(clientId, type, title, content, authorId, date) {
   if (!clientId) return;

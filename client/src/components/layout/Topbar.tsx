@@ -1,25 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, CalendarClock, CheckSquare, ChevronDown, FileText, Menu, Search, UserRound, X } from 'lucide-react';
+import { Bell, CalendarClock, CheckSquare, FileText, Menu, Search, UserRound, X } from 'lucide-react';
 import { Avatar } from '@/components/ui';
 import { CommandPalette } from '@/components/CommandPalette';
 import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
 import { api } from '@/lib/api';
 import { ROLE_META } from '@/lib/constants';
-import { formatDate, relativeDay, todayISO } from '@/lib/format';
+import { relativeDay } from '@/lib/format';
 import type { NotificationItem } from '@/types';
 import { cn } from '@/lib/cn';
 
 const PAGE_TITLES: Array<{ test: (path: string) => boolean; title: string; section: string }> = [
   { test: (p) => p === '/', title: 'Dashboard', section: 'Pilotage' },
-  { test: (p) => p.startsWith('/taches'), title: 'To-do List', section: 'Pilotage' },
-  { test: (p) => /^\/clients\/[^/]+/.test(p), title: 'Fiche client', section: 'Clients & Programmes' },
-  { test: (p) => p.startsWith('/clients'), title: 'Clients & Programmes', section: 'Commercial' },
-  { test: (p) => p.startsWith('/planning'), title: 'Planning & Livraisons', section: 'Commercial' },
-  { test: (p) => p.startsWith('/devis'), title: 'Devis', section: 'Commercial' },
-  { test: (p) => p.startsWith('/rapports'), title: 'Rapports & Statistiques', section: 'Analyse' },
-  { test: (p) => p.startsWith('/equipe'), title: 'Équipe & Utilisateurs', section: 'Organisation' },
+  { test: (p) => p.startsWith('/taches'), title: 'Tâches', section: 'Pilotage' },
+  { test: (p) => /^\/clients\/[^/]+/.test(p), title: 'Fiche client', section: 'Clients' },
+  { test: (p) => p.startsWith('/clients'), title: 'Clients', section: 'Pilotage' },
+  { test: (p) => p.startsWith('/planning'), title: 'Planning', section: 'Pilotage' },
+  { test: (p) => p.startsWith('/devis'), title: 'Devis', section: 'Analyse' },
+  { test: (p) => p.startsWith('/rapports'), title: 'Rapports', section: 'Analyse' },
+  { test: (p) => p.startsWith('/equipe'), title: 'Équipe', section: 'Organisation' },
   { test: (p) => p.startsWith('/parametres'), title: 'Paramètres', section: 'Organisation' },
 ];
 
@@ -87,17 +87,15 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
 
   return (
     <>
-      <header className="no-print sticky top-0 z-[var(--z-header)] border-b border-line/80 bg-white/85 backdrop-blur-xl">
+      <header className="no-print sticky top-0 z-[var(--z-header)] border-b border-line bg-white/90 backdrop-blur">
         <div className="flex h-topbar items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
           <button type="button" onClick={onMenu} className="btn-icon -ml-2 shrink-0 lg:hidden" aria-label="Ouvrir le menu" aria-controls="navigation-principale">
             <Menu size={20} />
           </button>
 
           <div className="min-w-0 flex-1">
-            <p className="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:block">
-              {page.section} <span className="mx-1.5 text-slate-300">/</span> {formatDate(todayISO(), 'long')}
-            </p>
-            <p className="truncate text-[14px] font-bold text-navy-950 sm:mt-0.5 sm:text-[15.5px]">{page.title}</p>
+            <p className="hidden text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 sm:block">{page.section}</p>
+            <p className="truncate text-[14px] font-bold text-navy-950 sm:text-[15.5px]">{page.title}</p>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
@@ -201,7 +199,6 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
                 <span className="block max-w-[140px] truncate text-[12px] font-semibold text-navy-950">{user?.name}</span>
                 <span className="block text-[9.5px] text-muted">{user ? ROLE_META[user.role].label : ''}</span>
               </span>
-              <ChevronDown size={13} className="hidden text-slate-400 xl:block" />
             </Link>
           </div>
         </div>

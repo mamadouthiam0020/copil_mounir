@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowUpRight, BadgeCheck, Copy, Download, FilePenLine, FileText, Plus, SearchX,
-  Send, Timer, Trash2, TrendingUp,
+  Send, Trash2, TrendingUp,
 } from 'lucide-react';
 import { PageError, PageHeader, PageLoading } from '@/components/layout/AppShell';
 import { StatCard } from '@/components/StatCard';
@@ -175,7 +175,7 @@ export default function Quotes() {
   };
 
   if (loading) {
-    return <PageLoading eyebrow="Commercial" title="Devis & Propositions" cards={5} />;
+    return <PageLoading eyebrow="Commercial" title="Devis" cards={4} />;
   }
 
   if (error || !data) {
@@ -193,17 +193,16 @@ export default function Quotes() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="Commercial"
-        title="Devis & Propositions"
-        description="Générez des propositions premium, suivez leur cycle de vie et transformez les devis acceptés en programmes opérationnels."
+        title="Devis"
+        description="Créez, suivez et transformez vos propositions en programmes."
         actions={<Button variant="gold" icon={Plus} onClick={() => navigate('/devis/nouveau')}>Nouveau devis</Button>}
       />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Devis émis" value={stats.total} icon={FileText} tone="navy" sub={`${counts.draft || 0} brouillon${(counts.draft || 0) > 1 ? 's' : ''}`} />
         <StatCard label="CA accepté" value={formatMoney(stats.acceptedValue, true)} icon={BadgeCheck} tone="green" sub={`${stats.acceptedCount} devis signé${stats.acceptedCount > 1 ? 's' : ''}`} />
         <StatCard label="En attente" value={stats.pendingCount} icon={Send} tone="gold" sub={formatMoney(stats.pendingValue, true)} />
         <StatCard label="Taux d’acceptation" value={`${stats.conversion}%`} icon={TrendingUp} tone="blue" sub="Sur les devis décidés" />
-        <StatCard label="Panier moyen" value={formatMoney(stats.average, true)} icon={Timer} tone="amber" sub="Devis acceptés" />
       </div>
 
       <div className="card p-3.5 sm:p-4">
@@ -371,15 +370,6 @@ export default function Quotes() {
             </div>
 
             <Pagination page={page} pages={pages} onChange={setPage} total={filtered.length} />
-          </div>
-
-          <div className="card flex flex-wrap items-center gap-3 border-gold-200/70 bg-gradient-to-r from-gold-50/70 via-white to-white px-4 py-3.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-navy-950"><TrendingUp size={15} /></span>
-            <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-slate-500">
-              <strong className="text-navy-900">Pipeline commercial :</strong> {stats.pendingCount} devis en attente pour {formatMoney(stats.pendingValue, true)}.
-              {stats.conversion >= 50 ? ' Le taux de conversion est solide — maintenez le rythme de relance.' : ' Priorisez les relances des devis arrivant à échéance.'}
-            </p>
-            <Button variant="secondary" size="sm" icon={Plus} onClick={() => navigate('/devis/nouveau')}>Nouvelle proposition</Button>
           </div>
         </>
       )}

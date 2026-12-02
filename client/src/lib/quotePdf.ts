@@ -37,7 +37,7 @@ function clean(value?: string | null): string {
     .replace(/\u20AC/g, 'EUR');
 }
 
-export function generateQuotePdf(quote: Quote, settings: AppSettings): jsPDF {
+function generateQuotePdf(quote: Quote, settings: AppSettings): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const company = settings.company || { name: 'Copil' };
   const currency = settings.currency || 'MAD';

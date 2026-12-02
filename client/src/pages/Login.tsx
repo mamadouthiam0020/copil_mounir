@@ -9,7 +9,6 @@ import { errorMessage } from '@/lib/api';
 import { Logo } from '@/components/Logo';
 
 const HIGHLIGHTS = ['Clients', 'Programmes', 'Livraisons', 'Devis'];
-
 export default function Login() {
   const { user, login } = useAuth();
   const toast = useToast();
@@ -42,19 +41,16 @@ export default function Login() {
 
   return (
     <main className="flex min-h-screen min-h-dvh bg-white">
-      <section className="relative hidden w-[48%] max-w-[680px] flex-col justify-between overflow-hidden bg-gradient-to-br from-navy-900 via-navy-900 to-navy-950 p-10 text-white lg:flex xl:p-14">
-        <div className="canvas-grid pointer-events-none absolute inset-0 opacity-25" />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-navy-500/10 blur-3xl" />
-
-        <div className="relative">
+      <section className="relative hidden w-[48%] max-w-[680px] flex-col justify-between overflow-hidden bg-navy-900 p-10 text-white lg:flex xl:p-14">
+        <div>
           <Logo dark />
         </div>
 
-        <div className="relative max-w-[460px]">
+        <div className="max-w-[460px]">
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-gold-300/80">Pilotage d’activité</p>
           <p className="mt-4 text-balance text-[38px] font-extrabold leading-[1.08] tracking-[-0.04em] xl:text-[44px]">
             Votre activité,<br />
-            <span className="bg-gradient-to-r from-gold-200 via-gold-400 to-gold-300 bg-clip-text text-transparent">sous contrôle.</span>
+            <span className="text-gold-300">sous contrôle.</span>
           </p>
           <p className="mt-4 max-w-md text-[13px] leading-relaxed text-white/55">
             Une vision claire de vos clients, programmes, échéances et devis — au même endroit.
@@ -69,7 +65,7 @@ export default function Login() {
           </div>
         </div>
 
-        <p className="relative text-[10px] text-white/30">© {year} Copil · Conçu pour les équipes exigeantes.</p>
+        <p className="text-[10px] text-white/30">© {year} Copil</p>
       </section>
 
       <section className="relative flex flex-1 flex-col justify-center px-5 py-12 sm:px-10 xl:px-16">
@@ -152,7 +148,7 @@ export default function Login() {
         </div>
 
         <p className="mt-10 text-center text-[10px] text-slate-300 lg:hidden">
-          © {year} Copil · Conçu pour les équipes exigeantes.
+          © {year} Copil
         </p>
       </section>
     </main>

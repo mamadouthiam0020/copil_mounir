@@ -7,6 +7,7 @@ import {
 } from '../utils.js';
 import { authorize } from '../auth.js';
 import { accessibleProjectIds, canAccessClient, canWriteClient, visibleClientFilter } from '../access.js';
+import { PROJECT_ENRICH, QUOTE_CLIENT_ENRICH, TASK_ENRICH } from '../pipelines.js';
 
 const meta = (req) => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
 
@@ -108,25 +109,13 @@ clientsRouter.get('/:id', async (req, res) => {
   const projectScope = projectIds ? { id: { $in: projectIds } } : {};
   const projects = (await collection('projects').aggregate([
     { $match: { client_id: req.params.id, ...projectScope } },
-    { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-    { $lookup: { from: 'users', localField: 'manager_id', foreignField: 'id', as: '_manager' } },
-    {
-      $addFields: {
-        client_name: { $ifNull: [{ $arrayElemAt: ['$_client.name', 0] }, null] },
-        client_company: { $ifNull: [{ $arrayElemAt: ['$_client.company', 0] }, null] },
-        manager_name: { $ifNull: [{ $arrayElemAt: ['$_manager.name', 0] }, null] },
-        manager_color: { $ifNull: [{ $arrayElemAt: ['$_manager.avatar_color', 0] }, null] },
-      },
-    },
-    { $unset: ['_client', '_manager', '_id'] },
+    ...PROJECT_ENRICH,
     { $sort: { due_date: 1 } },
   ]).toArray()).map(enrichProject);
 
   const quotes = isEmployee ? [] : (await collection('quotes').aggregate([
     { $match: { client_id: req.params.id } },
-    { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-    { $addFields: { client_company: { $ifNull: [{ $arrayElemAt: ['$_client.company', 0] }, null] } } },
-    { $unset: ['_client', '_id'] },
+    ...QUOTE_CLIENT_ENRICH,
     { $sort: { issue_date: -1 } },
   ]).toArray()).map(enrichQuote);
 
@@ -145,18 +134,7 @@ clientsRouter.get('/:id', async (req, res) => {
 
   const tasks = (await collection('tasks').aggregate([
     { $match: { client_id: req.params.id, ...(isEmployee ? { assignee_id: req.user.id } : {}) } },
-    { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-    { $lookup: { from: 'projects', localField: 'project_id', foreignField: 'id', as: '_project' } },
-    { $lookup: { from: 'users', localField: 'assignee_id', foreignField: 'id', as: '_assignee' } },
-    {
-      $addFields: {
-        client_name: { $ifNull: [{ $arrayElemAt: ['$_client.name', 0] }, null] },
-        project_name: { $ifNull: [{ $arrayElemAt: ['$_project.name', 0] }, null] },
-        assignee_name: { $ifNull: [{ $arrayElemAt: ['$_assignee.name', 0] }, null] },
-        assignee_color: { $ifNull: [{ $arrayElemAt: ['$_assignee.avatar_color', 0] }, null] },
-      },
-    },
-    { $unset: ['_client', '_project', '_assignee', '_id'] },
+    ...TASK_ENRICH,
     { $sort: { due_date: 1 } },
   ]).toArray()).map(enrichTask);
 

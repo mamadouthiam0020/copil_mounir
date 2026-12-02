@@ -143,7 +143,7 @@ export default function Planning() {
   }, [filtered]);
 
   if (loading) {
-    return <PageLoading eyebrow="Engagements" title="Planning & Livraisons" cards={5} />;
+    return <PageLoading eyebrow="Engagements" title="Planning" cards={4} />;
   }
 
   if (error || !data) {
@@ -160,16 +160,15 @@ export default function Planning() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="Engagements"
-        title="Planning & Livraisons"
-        description="Visualisez chaque engagement de livraison et anticipez les risques. Les alertes se déclenchent à 7, 3 et 1 jour, le jour même et dès qu’une échéance est dépassée."
+        title="Planning"
+        description="Suivez les livraisons et anticipez les retards."
         actions={canManage ? <Button variant="gold" icon={Plus} onClick={() => { setSelected(null); setModalOpen(true); }}>Nouveau programme</Button> : undefined}
       />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Programmes actifs" value={active.length} icon={Truck} tone="navy" sub={`${formatMoney(pipeline, true)} de budget`} />
         <StatCard label="Sous 7 jours" value={nextSeven.length} icon={CalendarClock} tone="gold" sub="Livraisons imminentes" />
-        <StatCard label="En retard" value={counts.overdue} icon={Timer} tone="red" sub={counts.overdue ? 'Plan de rattrapage requis' : 'Aucun retard'} attention={counts.overdue > 0} />
-        <StatCard label="Aujourd’hui" value={counts.today} icon={CalendarDays} tone="amber" sub="Échéances du jour" />
+        <StatCard label="En retard" value={counts.overdue} icon={Timer} tone="red" sub={counts.overdue ? 'Action requise' : 'Aucun retard'} attention={counts.overdue > 0} />
         <StatCard label="Dans les délais" value={onTime.length} icon={PackageCheck} tone="green" sub={`${active.length ? Math.round((onTime.length / active.length) * 100) : 100}% du portefeuille`} />
       </div>
 
@@ -380,7 +379,7 @@ export default function Planning() {
                     const clampDue = due > timeline.max ? timeline.max : due;
                     const left = differenceInCalendarDays(clampStart, timeline.min) / timeline.totalDays * 100;
                     const width = Math.max(1.2, (differenceInCalendarDays(clampDue, clampStart) + 1) / timeline.totalDays * 100);
-                    const tone = project.health === 'late' ? 'from-red-400 to-red-500' : project.health === 'soon' ? 'from-gold-400 to-gold-500' : project.health === 'done' ? 'from-emerald-400 to-emerald-500' : project.health === 'cancelled' ? 'from-slate-300 to-slate-400' : 'from-navy-500 to-navy-700';
+                    const tone = project.health === 'late' ? 'bg-red-500' : project.health === 'soon' ? 'bg-gold-400' : project.health === 'done' ? 'bg-emerald-500' : project.health === 'cancelled' ? 'bg-slate-300' : 'bg-navy-600';
                     return (
                       <div key={project.id} className="flex h-11 items-center border-b border-line/60 transition hover:bg-navy-50/30">
                         <button type="button" onClick={() => openProject(project)} className="flex w-[240px] shrink-0 items-center gap-2 border-r border-line px-4 text-left">
@@ -396,7 +395,7 @@ export default function Planning() {
                             onClick={() => openProject(project)}
                             title={`${project.name} · ${formatDate(project.start_date)} → ${formatDate(project.due_date)}`}
                             style={{ left: `${left}%`, width: `${width}%` }}
-                            className={cn('absolute top-1/2 flex h-5 -translate-y-1/2 items-center overflow-hidden rounded-full bg-gradient-to-r px-1.5 shadow-sm transition hover:brightness-110', tone)}
+                            className={cn('absolute top-1/2 flex h-5 -translate-y-1/2 items-center overflow-hidden rounded-full px-1.5 transition hover:brightness-110', tone)}
                           >
                             <span className="truncate text-[8px] font-bold text-white/95">{project.progress}%</span>
                           </button>

@@ -104,6 +104,8 @@ En développement/test (`AUTO_SEED=true`), ces comptes sont ajoutés automatique
 
 Le jeu de données comprend 8 clients, 16 programmes, 24 tâches, 9 devis, des documents, des échéances et un journal d’audit.
 
+Ces mots de passe peuvent être remplacés globalement avec `SEED_DEMO_PASSWORD` dans `.env-dev`. Pour l’appliquer à des comptes déjà créés, relancez `npm run seed:dev` (destructif) : l’initialisation au démarrage ne modifie que les comptes manquants.
+
 ### Première connexion
 
 ```bash

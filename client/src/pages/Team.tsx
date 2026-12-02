@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  Activity, AlertTriangle, BadgeCheck, Ban, Check, Clock3,
+  Activity, AlertTriangle, Ban, Check, Clock3,
   LayoutGrid, List, LockKeyhole, Mail, Minus, Pencil, Phone, Plus, SearchX,
   ShieldCheck, Trash2, UserCheck, UserX, UsersRound, X,
 } from 'lucide-react';
@@ -239,7 +239,7 @@ export default function Team() {
   };
 
   if (loading) {
-    return <PageLoading eyebrow="Organisation" title="Équipe & Utilisateurs" cards={5} />;
+    return <PageLoading eyebrow="Organisation" title="Équipe" cards={4} />;
   }
 
   if (error || !data) {
@@ -258,17 +258,16 @@ export default function Team() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="Organisation"
-        title="Équipe & Utilisateurs"
-        description="Pilotez les accès, la charge de travail et les responsabilités. Les permissions sont appliquées côté serveur et chaque action est auditée."
+        title="Équipe"
+        description="Gérez les accès, les rôles et la charge de travail."
         actions={isAdmin ? <Button variant="gold" icon={Plus} onClick={openNew}>Ajouter un collaborateur</Button> : undefined}
       />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Équipe active" value={stats.total} icon={UsersRound} tone="navy" sub={`${members.length - stats.total} compte${members.length - stats.total > 1 ? 's' : ''} désactivé${members.length - stats.total > 1 ? 's' : ''}`} />
         <StatCard label="Encadrement" value={stats.managers} icon={ShieldCheck} tone="gold" sub="Admins & managers" />
         <StatCard label="Tâches ouvertes" value={stats.open} icon={Clock3} tone="blue" sub="Toutes équipes confondues" />
         <StatCard label="En retard" value={stats.late} icon={AlertTriangle} tone="red" sub={stats.late ? 'Relances prioritaires' : 'Aucun retard'} attention={stats.late > 0} />
-        <StatCard label="Projets pilotés" value={stats.projects} icon={Activity} tone="green" sub={`${stats.clients} clients suivis`} />
       </div>
 
       <div className="card p-3.5 sm:p-4">
@@ -318,7 +317,7 @@ export default function Team() {
             const load = (member.open_tasks || 0) + late;
             const editable = canEditMember(member);
             return (
-              <article key={member.id} className={cn('card flex flex-col p-4 transition hover:border-navy-200 hover:shadow-lift', !active && 'opacity-70')}>
+              <article key={member.id} className={cn('card flex flex-col p-4 transition hover:border-navy-200', !active && 'opacity-70')}>
                 <div className="flex items-start gap-3">
                   <div className="relative">
                     <Avatar name={member.name} color={member.avatar_color} size="lg" />
@@ -567,14 +566,6 @@ export default function Team() {
             Toutes les actions sensibles sont horodatées et conservées.
           </div>
         </section>
-      </div>
-
-      <div className="card flex flex-wrap items-center gap-3 border-navy-100 bg-gradient-to-r from-navy-50/70 via-white to-white px-4 py-3.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-900 text-gold-300"><LockKeyhole size={15} /></span>
-        <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-slate-500">
-          <strong className="text-navy-900">Sécurité des accès :</strong> les droits sont vérifiés sur chaque requête API. Un collaborateur ne peut consulter que ses propres tâches, et les opérations sensibles sont réservées aux administrateurs.
-        </p>
-        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600"><BadgeCheck size={13} /> Contrôle actif</span>
       </div>
 
       <Modal

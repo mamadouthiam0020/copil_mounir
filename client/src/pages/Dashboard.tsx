@@ -3,15 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity, AlertTriangle, ArrowRight, ArrowUpRight, CalendarClock, CalendarDays, Check,
   CheckCircle2, CheckSquare, FilePlus2, FileText, LayoutDashboard, PackageCheck, Phone, Plus,
-  Send, Sparkles, TrendingUp, Truck, UserPlus, UsersRound,
+  Send, Sparkles, Truck, UserPlus, UsersRound,
 } from 'lucide-react';
-import {
-  Area, AreaChart, CartesianGrid, Cell, Pie, PieChart,
-  ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from 'recharts';
 import { PageError, PageHeader, PageLoading } from '@/components/layout/AppShell';
 import { StatCard } from '@/components/StatCard';
-import { Avatar, Badge, Button, EmptyState, Progress, SectionHeading } from '@/components/ui';
+import { Avatar, Badge, Button, Progress, SectionHeading } from '@/components/ui';
 import { ProjectModal } from '@/components/modals/ProjectModal';
 import { TaskModal } from '@/components/modals/TaskModal';
 import { useAuth } from '@/context/AuthContext';
@@ -22,22 +18,6 @@ import { PROJECT_STATUS_META, PRIORITY_META } from '@/lib/constants';
 import { firstName, formatDate, formatMoney, greeting, relativeDay, timeAgo } from '@/lib/format';
 import type { DashboardData, Project, Task } from '@/types';
 import { cn } from '@/lib/cn';
-
-const TASK_COLORS: Record<string, string> = {
-  todo: '#CBD5E1',
-  in_progress: '#123C68',
-  waiting: '#D9B950',
-  late: '#EF4444',
-  done: '#10B981',
-};
-
-const tooltipStyle = {
-  borderRadius: 12,
-  border: '1px solid #E6EBF2',
-  boxShadow: '0 16px 40px -20px rgba(10,37,64,.35)',
-  fontSize: 12,
-  fontFamily: 'Plus Jakarta Sans, sans-serif',
-};
 
 const ACTIVITY_ICONS: Record<string, { icon: typeof Activity; className: string }> = {
   'task.completed': { icon: CheckCircle2, className: 'bg-emerald-50 text-emerald-600' },
@@ -99,8 +79,7 @@ export default function Dashboard() {
     );
   }
 
-  const { kpis, today, charts, activity } = data;
-  const totalTasks = charts.tasksByStatus.reduce((sum, item) => sum + item.value, 0);
+  const { kpis, today, activity } = data;
   const todayISO = new Date().toISOString().slice(0, 10);
 
   const focusItems: FocusItem[] = [
@@ -301,70 +280,54 @@ export default function Dashboard() {
             to="/taches"
             className="mt-3 flex items-center justify-between rounded-xl border border-line bg-slate-50/60 px-3.5 py-2.5 text-[10.5px] font-semibold text-navy-700 transition hover:border-navy-200 hover:bg-white"
           >
-            Ouvrir la to-do list <ArrowRight size={13} className="text-gold-500" />
+            Ouvrir les tâches <ArrowRight size={13} className="text-gold-500" />
           </Link>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-800 via-navy-900 to-navy-950 p-5 text-white shadow-lift">
-          <div className="canvas-grid pointer-events-none absolute inset-0 opacity-40" />
-          <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-gold-400/10 blur-3xl" />
-          <div className="relative">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-gold-300">Engagements</p>
-                <h2 className="mt-1 text-[15px] font-bold">Livraisons à venir</h2>
-              </div>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-gold-300">
-                <Truck size={17} />
+        <div className="card card-pad">
+          <SectionHeading
+            title="Livraisons à venir"
+            subtitle={`${kpis.upcomingDeliveries} sous 7 jours`}
+            action={(
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-50 text-navy-700">
+                <Truck size={15} />
               </span>
-            </div>
-
-            <div className="mt-5 flex items-end gap-2">
-              <span className="text-[38px] font-extrabold leading-none tracking-[-0.04em]">{kpis.upcomingDeliveries}</span>
-              <span className="mb-1 text-[11px] leading-tight text-white/45">livraisons<br />sous 7 jours</span>
-            </div>
-
-            <div className="mt-5 grid grid-cols-5 gap-1.5">
-              {[
-                { key: 'overdue', label: 'Dépassées', value: data.deliveries.overdue, className: 'bg-red-400/15 text-red-300 border-red-400/20' },
-                { key: 'today', label: 'Auj.', value: data.deliveries.today, className: 'bg-gold-400/15 text-gold-300 border-gold-400/25' },
-                { key: 'tomorrow', label: 'Demain', value: data.deliveries.tomorrow, className: 'bg-white/[0.06] text-white/80 border-white/10' },
-                { key: 'd3', label: '3 jours', value: data.deliveries.d3, className: 'bg-white/[0.05] text-white/70 border-white/10' },
-                { key: 'd7', label: '7 jours', value: data.deliveries.d7, className: 'bg-white/[0.04] text-white/55 border-white/10' },
-              ].map((bucket) => (
-                <Link
-                  key={bucket.key}
-                  to={`/planning?bucket=${bucket.key}`}
-                  className={cn('rounded-lg border px-1 py-2 text-center transition hover:brightness-125', bucket.className)}
-                >
-                  <span className="block text-[16px] font-bold leading-none">{bucket.value}</span>
-                  <span className="mt-1 block text-[7.5px] font-semibold uppercase tracking-wide opacity-70">{bucket.label}</span>
-                </Link>
-              ))}
-            </div>
-
-            {kpis.lateDeliveries > 0 ? (
-              <Link
-                to="/planning?bucket=overdue"
-                className="mt-4 flex items-center gap-2 rounded-xl border border-red-400/25 bg-red-400/10 px-3 py-2.5 text-[10.5px] font-semibold text-red-200 transition hover:bg-red-400/15"
-              >
-                <AlertTriangle size={13} />
-                <span className="flex-1">{kpis.lateDeliveries} engagement{kpis.lateDeliveries > 1 ? 's' : ''} en retard</span>
-                <ArrowRight size={12} />
-              </Link>
-            ) : (
-              <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-3 py-2.5 text-[10.5px] font-medium text-emerald-200">
-                <CheckCircle2 size={13} /> Tous les engagements sont tenus.
-              </div>
             )}
+          />
 
-            <Link
-              to="/planning"
-              className="mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-[10.5px] font-semibold text-white/80 transition hover:bg-white/[0.08]"
-            >
-              Ouvrir le planning des livraisons <ArrowRight size={13} className="text-gold-300" />
-            </Link>
+          <div className="mt-4 space-y-2">
+            {[
+              { key: 'overdue', label: 'En retard', value: data.deliveries.overdue, tone: 'text-red-600' },
+              { key: 'today', label: "Aujourd'hui", value: data.deliveries.today, tone: 'text-gold-600' },
+              { key: 'tomorrow', label: 'Demain', value: data.deliveries.tomorrow, tone: 'text-navy-900' },
+              { key: 'd3', label: 'Sous 3 jours', value: data.deliveries.d3, tone: 'text-navy-900' },
+              { key: 'd7', label: 'Sous 7 jours', value: data.deliveries.d7, tone: 'text-navy-900' },
+            ].map((bucket) => (
+              <Link
+                key={bucket.key}
+                to={`/planning?bucket=${bucket.key}`}
+                className="flex items-center justify-between rounded-lg border border-line px-3 py-2 transition hover:border-navy-200 hover:bg-slate-50"
+              >
+                <span className="text-[11.5px] font-medium text-slate-600">{bucket.label}</span>
+                <span className={cn('text-[13px] font-bold', bucket.tone)}>{bucket.value}</span>
+              </Link>
+            ))}
           </div>
+
+          {kpis.lateDeliveries > 0 ? (
+            <Link
+              to="/planning?bucket=overdue"
+              className="mt-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[10.5px] font-semibold text-red-600 transition hover:bg-red-100"
+            >
+              <AlertTriangle size={13} />
+              <span className="flex-1">{kpis.lateDeliveries} livraison{kpis.lateDeliveries > 1 ? 's' : ''} en retard</span>
+              <ArrowRight size={12} />
+            </Link>
+          ) : (
+            <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[10.5px] font-medium text-emerald-700">
+              <CheckCircle2 size={13} /> Tous les engagements sont tenus.
+            </div>
+          )}
         </div>
       </div>
 
@@ -488,78 +451,6 @@ export default function Dashboard() {
           <Link to="/rapports" className="flex items-center justify-between border-t border-line px-5 py-3 text-[10.5px] font-semibold text-navy-700 transition hover:bg-navy-50/50">
             Consulter les rapports <ArrowUpRight size={13} />
           </Link>
-        </div>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="card card-pad">
-          <SectionHeading
-            title="Évolution des programmes"
-            subtitle="Créés et livrés sur 6 mois"
-            action={<Badge tone="navy"><TrendingUp size={11} /> 6 mois</Badge>}
-          />
-          <div className="mt-2 flex flex-wrap gap-4 text-[10px] text-muted">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-navy-700" /> Créés</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-gold-500" /> Livrés</span>
-          </div>
-          <div className="mt-3 h-[200px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={charts.projectsEvolution} margin={{ top: 8, right: 4, left: -22, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="gradCreated" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#123C68" stopOpacity={0.22} />
-                    <stop offset="100%" stopColor="#123C68" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="gradDelivered" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#C9A227" stopOpacity={0.25} />
-                    <stop offset="100%" stopColor="#C9A227" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EEF2F7" vertical={false} />
-                <XAxis dataKey="name" axisLine={false} tickLine={false} dy={6} />
-                <YAxis axisLine={false} tickLine={false} allowDecimals={false} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Area type="monotone" dataKey="créés" stroke="#123C68" strokeWidth={2.2} fill="url(#gradCreated)" dot={{ r: 3, fill: '#123C68', strokeWidth: 2, stroke: '#fff' }} />
-                <Area type="monotone" dataKey="livrés" stroke="#C9A227" strokeWidth={2.2} fill="url(#gradDelivered)" dot={{ r: 3, fill: '#C9A227', strokeWidth: 2, stroke: '#fff' }} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="card card-pad">
-          <SectionHeading
-            title="Répartition des tâches"
-            subtitle="État de la charge opérationnelle"
-            action={<Badge tone="slate">{totalTasks} tâches</Badge>}
-          />
-          <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <div className="relative h-[180px] w-full min-w-0 sm:w-[52%] sm:min-w-[150px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={charts.tasksByStatus} dataKey="value" nameKey="name" innerRadius={50} outerRadius={72} paddingAngle={3} stroke="none">
-                    {charts.tasksByStatus.map((entry) => (
-                      <Cell key={entry.key} fill={TASK_COLORS[entry.key] || '#CBD5E1'} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={tooltipStyle} />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-[24px] font-extrabold leading-none text-navy-950">{totalTasks}</span>
-                <span className="mt-0.5 text-[8.5px] font-bold uppercase tracking-wider text-slate-400">Tâches</span>
-              </div>
-            </div>
-            <div className="min-w-0 flex-1 space-y-2.5">
-              {charts.tasksByStatus.map((item) => (
-                <div key={item.key} className="flex items-center gap-2">
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: TASK_COLORS[item.key] }} />
-                  <span className="flex-1 truncate text-[10.5px] text-slate-500">{item.name}</span>
-                  <span className="text-[11px] font-bold text-navy-900">{item.value}</span>
-                  <span className="w-8 text-right text-[9px] text-slate-400">{totalTasks ? Math.round((item.value / totalTasks) * 100) : 0}%</span>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
 

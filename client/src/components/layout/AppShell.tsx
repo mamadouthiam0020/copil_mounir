@@ -45,17 +45,17 @@ export function AppShell() {
       <Sidebar open={menuOpen} onClose={closeMenu} />
       <div className="flex min-h-screen flex-col lg:pl-sidebar">
         <Topbar onMenu={openMenu} />
-        <main className="flex-1 px-4 pb-10 pt-5 sm:px-6 sm:pt-6 lg:px-8">
+        <main className="flex-1 px-4 pb-8 pt-5 sm:px-6 sm:pt-6 lg:px-8">
           <div className="mx-auto w-full max-w-shell">
             <Suspense fallback={<PageLoading title="Chargement de la vue…" cards={4} cardColumns="md:grid-cols-4" />}>
               <Outlet />
             </Suspense>
           </div>
         </main>
-        <footer className="no-print border-t border-line/70 px-4 py-4 text-[10.5px] text-slate-400 sm:px-6 lg:px-8">
-          <div className="mx-auto flex w-full max-w-shell flex-wrap items-center justify-between gap-2">
-            <span>© {new Date().getFullYear()} Copil — Plateforme premium de pilotage d’activité.</span>
-            <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Toutes les données sont sauvegardées</span>
+        <footer className="no-print border-t border-line/70 px-4 py-3 text-[10.5px] text-slate-400 sm:px-6 lg:px-8">
+          <div className="mx-auto flex w-full max-w-shell items-center justify-between gap-2">
+            <span>© {new Date().getFullYear()} Copil</span>
+            <span>Données sauvegardées</span>
           </div>
         </footer>
       </div>

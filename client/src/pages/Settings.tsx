@@ -133,7 +133,7 @@ export default function Settings() {
       <PageHeader
         eyebrow="Organisation"
         title="Paramètres"
-        description="Configurez l’identité de l’entreprise, les valeurs par défaut des devis et la sécurité de votre compte."
+        description="Identité de l’entreprise, valeurs par défaut des devis et sécurité du compte."
         actions={tab !== 'account' ? (
           <>
             {dirty ? (
@@ -232,10 +232,8 @@ export default function Settings() {
 
           <div className="space-y-5">
             <section className="card overflow-hidden">
-              <div className="relative overflow-hidden bg-gradient-to-br from-navy-900 to-navy-950 px-5 py-6 text-white">
-                <div className="canvas-grid pointer-events-none absolute inset-0 opacity-40" />
-                <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-gold-500/10 blur-2xl" />
-                <div className="relative flex items-center gap-3">
+              <div className="bg-navy-900 px-5 py-6 text-white">
+                <div className="flex items-center gap-3">
                   <Avatar name={user?.name} color={user?.avatar_color || '#C9A227'} size="xl" className="ring-2 ring-white/20" />
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-bold">{user?.name}</p>
@@ -256,15 +254,6 @@ export default function Settings() {
                   </Link>
                 </div>
               ) : null}
-            </section>
-
-            <section className="card p-5">
-              <h2 className="flex items-center gap-2 text-[14px] font-bold text-navy-950"><ShieldCheck size={16} className="text-gold-600" /> Bonnes pratiques</h2>
-              <ul className="mt-3 space-y-2 text-[10.5px] leading-relaxed text-slate-500">
-                <li className="flex gap-2"><Check size={12} className="mt-0.5 shrink-0 text-emerald-500" /> Utilisez au moins 12 caractères avec chiffres et symboles.</li>
-                <li className="flex gap-2"><Check size={12} className="mt-0.5 shrink-0 text-emerald-500" /> Ne partagez jamais votre mot de passe.</li>
-                <li className="flex gap-2"><Check size={12} className="mt-0.5 shrink-0 text-emerald-500" /> Déconnectez-vous sur les appareils partagés.</li>
-              </ul>
             </section>
           </div>
         </div>
@@ -340,17 +329,15 @@ export default function Settings() {
 
           <div className="space-y-5 xl:sticky xl:top-24 xl:self-start">
             <section className="card overflow-hidden">
-              <div className="relative overflow-hidden bg-gradient-to-br from-navy-900 to-navy-950 px-5 py-6 text-white">
-                <div className="canvas-grid pointer-events-none absolute inset-0 opacity-40" />
-                <div className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full bg-gold-500/10 blur-2xl" />
-                <div className="relative flex items-center gap-3">
+              <div className="bg-navy-900 px-5 py-6 text-white">
+                <div className="flex items-center gap-3">
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-navy-950 text-[20px] font-extrabold text-gold-400 ring-1 ring-white/10">C</span>
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-extrabold">{form.company.name || 'Votre entreprise'}</p>
                     <p className="truncate text-[10.5px] text-gold-300">{form.company.tagline || 'Signature de l’entreprise'}</p>
                   </div>
                 </div>
-                <div className="relative mt-4 space-y-1.5 text-[10.5px] text-white/55">
+                <div className="mt-4 space-y-1.5 text-[10.5px] text-white/55">
                   {form.company.address ? <p className="flex items-start gap-2"><MapPin size={11} className="mt-0.5 shrink-0" /> <span>{form.company.address}{form.company.city ? `, ${form.company.city}` : ''}</span></p> : null}
                   {form.company.phone ? <p className="flex items-center gap-2"><Phone size={11} className="shrink-0" /> {form.company.phone}</p> : null}
                   {form.company.email ? <p className="flex items-center gap-2"><Mail size={11} className="shrink-0" /> {form.company.email}</p> : null}
@@ -388,80 +375,52 @@ export default function Settings() {
           </div>
         </div>
       ) : (
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="space-y-5">
-            <section className="card p-5">
-              <SectionHeading title="Préférences de devis" subtitle="Ces valeurs préremplissent automatiquement chaque nouvelle proposition." />
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="label" htmlFor="quote-prefix">Préfixe de numérotation *</label>
-                  <input id="quote-prefix" className="input uppercase" value={form.quote.prefix} disabled={!isAdmin} maxLength={8} onChange={(event) => updateQuote({ prefix: event.target.value.toUpperCase() })} placeholder="DEV" />
-                  <p className="mt-1 text-[10px] text-slate-400">Prochain numéro : <strong className="text-navy-800">{previewNumber}</strong></p>
-                </div>
-                <div>
-                  <label className="label" htmlFor="quote-tax"><Percent size={11} className="mr-1 inline" /> Taux de TVA par défaut</label>
-                  <input id="quote-tax" type="number" min={0} max={100} step="0.5" className="input" value={form.quote.tax_rate} disabled={!isAdmin} onChange={(event) => updateQuote({ tax_rate: Math.min(100, Math.max(0, Number(event.target.value) || 0)) })} />
-                </div>
-                <div>
-                  <label className="label" htmlFor="quote-validity"><CalendarClock size={11} className="mr-1 inline" /> Durée de validité (jours)</label>
-                  <input id="quote-validity" type="number" min={1} max={365} step="1" className="input" value={form.quote.validity_days} disabled={!isAdmin} onChange={(event) => updateQuote({ validity_days: Math.min(365, Math.max(1, Number(event.target.value) || 1)) })} />
-                </div>
-                <div>
-                  <label className="label" htmlFor="quote-currency">Devise des documents</label>
-                  <select id="quote-currency" className="select" value={form.currency} disabled={!isAdmin} onChange={(event) => setForm((current) => (current ? { ...current, currency: event.target.value } : current))}>
-                    {CURRENCIES.map((currency) => <option key={currency} value={currency}>{currency}</option>)}
-                  </select>
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="label" htmlFor="quote-payment">Conditions de règlement</label>
-                  <textarea id="quote-payment" className="textarea" value={form.quote.payment_terms} disabled={!isAdmin} onChange={(event) => updateQuote({ payment_terms: event.target.value })} placeholder="Paiement à 30 jours fin de mois…" />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="label" htmlFor="quote-delivery">Délai de livraison</label>
-                  <input id="quote-delivery" className="input" value={form.quote.delivery_days} disabled={!isAdmin} onChange={(event) => updateQuote({ delivery_days: event.target.value })} placeholder="4 à 6 semaines à compter de la validation." />
-                </div>
+        <div className="space-y-5">
+          <section className="card p-5">
+            <SectionHeading title="Préférences de devis" subtitle="Ces valeurs préremplissent chaque nouvelle proposition." />
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="label" htmlFor="quote-prefix">Préfixe de numérotation *</label>
+                <input id="quote-prefix" className="input uppercase" value={form.quote.prefix} disabled={!isAdmin} maxLength={8} onChange={(event) => updateQuote({ prefix: event.target.value.toUpperCase() })} placeholder="DEV" />
+                <p className="mt-1 text-[10px] text-slate-400">Prochain numéro : <strong className="text-navy-800">{previewNumber}</strong></p>
               </div>
-            </section>
-
-            <section className="card p-5">
-              <SectionHeading title="Aperçu du récapitulatif" subtitle="Rendu des totaux sur un devis exemple de 100 000 en HT." />
-              <div className="mt-4 max-w-sm rounded-xl border border-line bg-slate-50/60 p-4 text-[11.5px]">
-                <div className="flex justify-between py-1 text-slate-500"><span>Sous-total HT</span><span className="font-semibold text-navy-900">{formatMoney(100000, false, form.currency)}</span></div>
-                <div className="flex justify-between py-1 text-slate-500"><span>Base HT</span><span className="font-semibold text-navy-900">{formatMoney(100000, false, form.currency)}</span></div>
-                <div className="flex justify-between py-1 text-slate-500"><span>TVA {form.quote.tax_rate}%</span><span className="font-semibold text-navy-900">{formatMoney(100000 * (form.quote.tax_rate / 100), false, form.currency)}</span></div>
-                <div className="mt-2 flex items-center justify-between rounded-lg bg-navy-900 px-3 py-2.5 text-white">
-                  <span className="text-[9.5px] font-bold uppercase tracking-wide">Total TTC</span>
-                  <span className="text-[13px] font-extrabold text-gold-300">{formatMoney(100000 * (1 + form.quote.tax_rate / 100), false, form.currency)}</span>
-                </div>
+              <div>
+                <label className="label" htmlFor="quote-tax"><Percent size={11} className="mr-1 inline" /> Taux de TVA par défaut</label>
+                <input id="quote-tax" type="number" min={0} max={100} step="0.5" className="input" value={form.quote.tax_rate} disabled={!isAdmin} onChange={(event) => updateQuote({ tax_rate: Math.min(100, Math.max(0, Number(event.target.value) || 0)) })} />
               </div>
-            </section>
-          </div>
-
-          <div className="space-y-5 xl:sticky xl:top-24 xl:self-start">
-            <section className="card p-5">
-              <h2 className="flex items-center gap-2 text-[14px] font-bold text-navy-950"><FileText size={15} className="text-navy-600" /> Cycle de vie</h2>
-              <div className="mt-3 space-y-2.5">
-                {[
-                  { label: 'Brouillon', detail: 'Édition libre, non transmis', tone: 'slate' as const },
-                  { label: 'Envoyé', detail: 'Transmis au client, en attente', tone: 'navy' as const },
-                  { label: 'Accepté', detail: 'Convertible en programme', tone: 'green' as const },
-                  { label: 'Refusé / Expiré', detail: 'Archivé, analysé dans les rapports', tone: 'red' as const },
-                ].map((step) => (
-                  <div key={step.label} className="flex items-center gap-2.5">
-                    <Badge tone={step.tone} className="w-[110px] justify-center !text-[9.5px]">{step.label}</Badge>
-                    <span className="text-[10.5px] text-slate-500">{step.detail}</span>
-                  </div>
-                ))}
+              <div>
+                <label className="label" htmlFor="quote-validity"><CalendarClock size={11} className="mr-1 inline" /> Durée de validité (jours)</label>
+                <input id="quote-validity" type="number" min={1} max={365} step="1" className="input" value={form.quote.validity_days} disabled={!isAdmin} onChange={(event) => updateQuote({ validity_days: Math.min(365, Math.max(1, Number(event.target.value) || 1)) })} />
               </div>
-            </section>
+              <div>
+                <label className="label" htmlFor="quote-currency">Devise des documents</label>
+                <select id="quote-currency" className="select" value={form.currency} disabled={!isAdmin} onChange={(event) => setForm((current) => (current ? { ...current, currency: event.target.value } : current))}>
+                  {CURRENCIES.map((currency) => <option key={currency} value={currency}>{currency}</option>)}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="label" htmlFor="quote-payment">Conditions de règlement</label>
+                <textarea id="quote-payment" className="textarea" value={form.quote.payment_terms} disabled={!isAdmin} onChange={(event) => updateQuote({ payment_terms: event.target.value })} placeholder="Paiement à 30 jours fin de mois…" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="label" htmlFor="quote-delivery">Délai de livraison</label>
+                <input id="quote-delivery" className="input" value={form.quote.delivery_days} disabled={!isAdmin} onChange={(event) => updateQuote({ delivery_days: event.target.value })} placeholder="4 à 6 semaines à compter de la validation." />
+              </div>
+            </div>
+          </section>
 
-            <section className="card p-5">
-              <h2 className="text-[14px] font-bold text-navy-950">Bon à savoir</h2>
-              <p className="mt-2 text-[10.5px] leading-relaxed text-slate-500">
-                Modifier le préfixe ne renumérote pas les devis existants. Les nouveaux devis utilisent immédiatement le nouveau format et la TVA par défaut.
-              </p>
-            </section>
-          </div>
+          <section className="card p-5">
+            <SectionHeading title="Aperçu du récapitulatif" subtitle="Rendu des totaux sur un devis exemple de 100 000 en HT." />
+            <div className="mt-4 max-w-sm rounded-xl border border-line bg-slate-50/60 p-4 text-[11.5px]">
+              <div className="flex justify-between py-1 text-slate-500"><span>Sous-total HT</span><span className="font-semibold text-navy-900">{formatMoney(100000, false, form.currency)}</span></div>
+              <div className="flex justify-between py-1 text-slate-500"><span>Base HT</span><span className="font-semibold text-navy-900">{formatMoney(100000, false, form.currency)}</span></div>
+              <div className="flex justify-between py-1 text-slate-500"><span>TVA {form.quote.tax_rate}%</span><span className="font-semibold text-navy-900">{formatMoney(100000 * (form.quote.tax_rate / 100), false, form.currency)}</span></div>
+              <div className="mt-2 flex items-center justify-between rounded-lg bg-navy-900 px-3 py-2.5 text-white">
+                <span className="text-[9.5px] font-bold uppercase tracking-wide">Total TTC</span>
+                <span className="text-[13px] font-extrabold text-gold-300">{formatMoney(100000 * (1 + form.quote.tax_rate / 100), false, form.currency)}</span>
+              </div>
+            </div>
+          </section>
         </div>
       )}
     </div>

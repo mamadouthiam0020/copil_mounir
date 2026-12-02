@@ -67,7 +67,6 @@ export const TIMELINE_META: Record<string, { label: string; tone: BadgeTone }> =
   document: { label: 'Document', tone: 'slate' },
   project: { label: 'Projet', tone: 'green' },
 };
-export const NEXT_PRIORITY_OPTIONS = PRIORITY_OPTIONS;
 export const SECTORS = [
   'Industrie & BTP', 'Retail & Luxe', 'Santé', 'Finance & Assurance', 'Tourisme',
   'Industrie', 'Architecture', 'Technologies', 'Éducation', 'Services', 'Autre',

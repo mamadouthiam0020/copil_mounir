@@ -191,5 +191,3 @@ usersRouter.delete('/:id', authorize('SUPER_ADMIN', 'ADMIN'), async (req, res) =
   await logAudit(req.user, 'user.deleted', 'user', existing.id, existing.name, 'Compte utilisateur supprimé', meta(req));
   res.json({ ok: true });
 });
-
-export const AUDIT_FIELDS = USER_FIELDS;

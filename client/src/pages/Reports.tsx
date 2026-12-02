@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  ArrowUpRight, BarChart3, CalendarRange, CheckCircle2, Download,
+  BarChart3, CalendarRange, CheckCircle2, Download,
   FileText, FolderKanban, Gauge, RefreshCw, Target, TrendingUp, Truck, UsersRound,
 } from 'lucide-react';
 import {
@@ -10,7 +10,6 @@ import {
 import { PageError, PageHeader, PageLoading } from '@/components/layout/AppShell';
 import { StatCard } from '@/components/StatCard';
 import { Avatar, Badge, Button, EmptyState, Progress, SectionHeading } from '@/components/ui';
-import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useAsync } from '@/hooks/useAsync';
 import { api, getData, neutralizeCsvCell } from '@/lib/api';
@@ -68,7 +67,6 @@ function LegendDot({ color, label, value }: { color: string; label: string; valu
 }
 
 export default function Reports() {
-  const { canManage } = useAuth();
   const toast = useToast();
   const [period, setPeriod] = useState(6);
   const { data, loading, error, refresh } = useAsync(() => getData<ReportData>(`/reports?period=${period}`), [period]);
@@ -116,7 +114,7 @@ export default function Reports() {
   };
 
   if (loading) {
-    return <PageLoading eyebrow="Analyse" title="Rapports & Statistiques" cards={5} panels={2} />;
+    return <PageLoading eyebrow="Analyse" title="Rapports" cards={4} panels={2} />;
   }
 
   if (error || !data) {
@@ -142,8 +140,8 @@ export default function Reports() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="Analyse"
-        title="Rapports & Statistiques"
-        description="Mesurez la performance commerciale, la charge de l’équipe et la qualité des livraisons sur une période glissante."
+        title="Rapports"
+        description="Performance commerciale, charge de l’équipe et qualité des livraisons."
         actions={(
           <>
             <Button variant="secondary" icon={RefreshCw} onClick={refresh}>Actualiser</Button>
@@ -164,12 +162,11 @@ export default function Reports() {
         <span className="text-[10.5px] text-muted">Données au {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="CA accepté" value={formatMoney(summary.revenue, true)} icon={TrendingUp} tone="green" sub={`Sur ${data.period} mois`} />
         <StatCard label="Pipeline actif" value={formatMoney(summary.pipelineValue, true)} icon={FolderKanban} tone="navy" sub={`${summary.activeProjects} programmes en cours`} />
         <StatCard label="Taux de conversion" value={`${summary.conversionRate}%`} icon={Target} tone="gold" sub="Devis acceptés / décidés" />
         <StatCard label="Projets livrés" value={summary.completedProjects} icon={CheckCircle2} tone="blue" sub={`${summary.onTimeRate}% dans les délais`} />
-        <StatCard label="Devis en attente" value={summary.outstandingQuotes} icon={FileText} tone="amber" sub={formatMoney(summary.outstandingValue, true)} />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-3">
@@ -432,33 +429,6 @@ export default function Reports() {
           </div>
         </section>
       </div>
-
-      <div className="card flex flex-wrap items-center gap-3 border-gold-200/70 bg-gradient-to-r from-gold-50/80 via-white to-white px-4 py-3.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-500 text-navy-950"><TrendingUp size={15} /></span>
-        <p className="min-w-0 flex-1 text-[11px] leading-relaxed text-slate-500">
-          <strong className="text-navy-900">Lecture de la période :</strong>{' '}
-          {summary.revenue > 0
-            ? `${formatMoney(summary.revenue, true)} de chiffre d’affaires accepté avec un taux de conversion de ${summary.conversionRate}%.`
-            : 'Aucun devis accepté sur la période. Concentrez les efforts sur la conversion du pipeline.'}{' '}
-          {delivery.avgDelay > 0
-            ? `Les livraisons accusent un décalage moyen de ${delivery.avgDelay} jour${delivery.avgDelay > 1 ? 's' : ''}, à surveiller.`
-            : 'Les livraisons respectent globalement les engagements.'}
-        </p>
-        {canManage ? (
-          <a href="/devis" className="inline-flex items-center gap-1 text-[10.5px] font-bold text-navy-700 transition hover:text-gold-600">
-            Gérer les devis <ArrowUpRight size={11} />
-          </a>
-        ) : null}
-      </div>
-
-      <p className="text-center text-[9.5px] text-slate-300">Rapport généré par Copil · {formatDateLongSafe(data.today)}</p>
     </div>
   );
-}
-
-function formatDateLongSafe(value?: string | null): string {
-  if (!value) return todayISO();
-  const date = new Date(`${value}T12:00:00`);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 }

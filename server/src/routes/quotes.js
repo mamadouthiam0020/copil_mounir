@@ -6,6 +6,7 @@ import {
   nextQuoteNumber, NO_ID, nowISO, parsePagination, searchRegex, todayISO, uid,
 } from '../utils.js';
 import { authorize } from '../auth.js';
+import { PROJECT_ENRICH, QUOTE_ENRICH } from '../pipelines.js';
 import { readSettings } from './settings.js';
 
 export const quotesRouter = Router();
@@ -37,23 +38,6 @@ const quoteSchema = z.object({
 
 const QUOTE_FIELDS = ['client_id', 'prospect_name', 'prospect_email', 'prospect_phone', 'prospect_address',
   'status', 'issue_date', 'valid_until', 'tax_rate', 'notes', 'payment_terms', 'delivery_days'];
-
-const QUOTE_ENRICH = [
-  { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-  { $lookup: { from: 'users', localField: 'created_by', foreignField: 'id', as: '_author' } },
-  {
-    $addFields: {
-      client_name: { $ifNull: [{ $arrayElemAt: ['$_client.name', 0] }, null] },
-      client_company: { $ifNull: [{ $arrayElemAt: ['$_client.company', 0] }, null] },
-      client_email: { $ifNull: [{ $arrayElemAt: ['$_client.email', 0] }, null] },
-      client_phone: { $ifNull: [{ $arrayElemAt: ['$_client.phone', 0] }, null] },
-      client_address: { $ifNull: [{ $arrayElemAt: ['$_client.address', 0] }, null] },
-      client_city: { $ifNull: [{ $arrayElemAt: ['$_client.city', 0] }, null] },
-      author_name: { $ifNull: [{ $arrayElemAt: ['$_author.name', 0] }, null] },
-    },
-  },
-  { $unset: ['_client', '_author', '_id'] },
-];
 
 const mapQuote = (row) => enrichQuote(row);
 
@@ -239,16 +223,7 @@ quotesRouter.post('/:id/convert', authorize('SUPER_ADMIN', 'ADMIN', 'MANAGER'), 
   await logAudit(req.user, 'project.created', 'project', id, name, `Créé depuis le devis ${quote.number}`);
   const [project] = await collection('projects').aggregate([
     { $match: { id } },
-    { $lookup: { from: 'clients', localField: 'client_id', foreignField: 'id', as: '_client' } },
-    { $lookup: { from: 'users', localField: 'manager_id', foreignField: 'id', as: '_manager' } },
-    {
-      $addFields: {
-        client_name: { $ifNull: [{ $arrayElemAt: ['$_client.name', 0] }, null] },
-        client_company: { $ifNull: [{ $arrayElemAt: ['$_client.company', 0] }, null] },
-        manager_name: { $ifNull: [{ $arrayElemAt: ['$_manager.name', 0] }, null] },
-      },
-    },
-    { $unset: ['_client', '_manager', '_id'] },
+    ...PROJECT_ENRICH,
   ]).toArray();
   res.status(201).json({ data: enrichProject(project) });
 });

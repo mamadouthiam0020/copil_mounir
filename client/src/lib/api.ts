@@ -27,10 +27,6 @@ export class ApiError extends Error {
 let memoryToken: string | null = null;
 let refreshPromise: Promise<boolean> | null = null;
 
-export function setMemoryToken(token: string | null) {
-  memoryToken = token;
-}
-
 export function getMemoryToken() {
   return memoryToken;
 }
@@ -62,7 +58,7 @@ function authHeader(): Record<string, string> {
   return memoryToken ? { Authorization: `Bearer ${memoryToken}` } : {};
 }
 
-async function rawRequest<T>(path: string, init: RequestInit = {}): Promise<Response> {
+async function rawRequest(path: string, init: RequestInit = {}): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
@@ -94,7 +90,7 @@ async function refreshSession(): Promise<boolean> {
   if (refreshPromise) return refreshPromise;
   refreshPromise = (async () => {
     try {
-      const response = await rawRequest<{ data: Session }>('/auth/refresh', { method: 'POST' });
+      const response = await rawRequest('/auth/refresh', { method: 'POST' });
       if (!response.ok) return false;
       const payload = await readPayload(response);
       if (!payload?.data?.token || !payload.data.user) return false;
@@ -111,11 +107,11 @@ async function refreshSession(): Promise<boolean> {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  let response = await rawRequest<T>(path, init);
+  let response = await rawRequest(path, init);
 
   if (response.status === 401 && !isAuthPath(path) && memoryToken) {
     const refreshed = await refreshSession();
-    if (refreshed) response = await rawRequest<T>(path, init);
+    if (refreshed) response = await rawRequest(path, init);
   }
 
   const payload = await readPayload(response);
@@ -149,15 +145,6 @@ export async function getData<T>(path: string): Promise<T> {
 
 export async function getList<T>(path: string): Promise<ApiList<T>> {
   return api.get<ApiList<T>>(path);
-}
-
-export function buildQuery(params: Record<string, string | number | boolean | null | undefined>): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null && value !== '') search.set(key, String(value));
-  }
-  const query = search.toString();
-  return query ? `?${query}` : '';
 }
 
 /** Valide la data URI et télécharge le fichier via un Blob (jamais comme href). */

@@ -178,7 +178,7 @@ export default function Tasks() {
   });
 
   if (loading) {
-    return <PageLoading eyebrow="Exécution & suivi" title="To-do List" cards={5} />;
+    return <PageLoading eyebrow="Exécution" title="Tâches" cards={4} />;
   }
 
   if (error || !data) {
@@ -194,18 +194,17 @@ export default function Tasks() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Exécution & suivi"
-        title="To-do List"
-        description="Pilotez les tâches de l’équipe, du premier cadrage à la livraison finale. Le statut « en retard » est calculé automatiquement à partir de l’échéance."
+        eyebrow="Exécution"
+        title="Tâches"
+        description="Suivez les tâches de l’équipe, du cadrage à la livraison."
         actions={canManage ? <Button variant="gold" icon={Plus} onClick={() => openNew('todo')}>Nouvelle tâche</Button> : undefined}
       />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <StatCard label="Tâches actives" value={counts.total - counts.done} icon={ListChecks} tone="navy" sub={`${counts.total} tâches au total`} />
-        <StatCard label="À faire" value={counts.todo} icon={ListChecks} tone="slate" sub="À planifier" />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard label="Tâches actives" value={counts.total - counts.done} icon={ListChecks} tone="navy" sub={`${counts.todo} à faire`} />
         <StatCard label="En cours" value={counts.inProgress} icon={Timer} tone="gold" sub="Traitement actif" />
         <StatCard label="En retard" value={counts.late} icon={TriangleAlert} tone="red" sub={counts.late ? 'Action requise' : 'Aucun retard'} attention={counts.late > 0} />
-        <StatCard label="Terminées" value={counts.done} icon={CheckCircle2} tone="green" sub="Sur l’ensemble du portefeuille" />
+        <StatCard label="Terminées" value={counts.done} icon={CheckCircle2} tone="green" sub="Sur tout le portefeuille" />
       </div>
 
       <div className="card p-3.5 sm:p-4">

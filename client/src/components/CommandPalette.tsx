@@ -50,13 +50,14 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     if (!data) return [];
     const base: PaletteItem[] = [
       { id: 'nav-dash', label: 'Dashboard', sub: 'Vue d’ensemble', to: '/', group: 'Navigation', icon: LayoutDashboard },
-      { id: 'nav-tasks', label: 'To-do List', sub: 'Kanban, liste & calendrier', to: '/taches', group: 'Navigation', icon: CheckSquare },
-      { id: 'nav-clients', label: 'Clients & Programmes', sub: 'CRM et relation commerciale', to: '/clients', group: 'Navigation', icon: UsersRound },
-      { id: 'nav-planning', label: 'Planning & Livraisons', sub: 'Calendrier des engagements', to: '/planning', group: 'Navigation', icon: CalendarDays },
+      { id: 'nav-tasks', label: 'Tâches', sub: 'Kanban, liste & calendrier', to: '/taches', group: 'Navigation', icon: CheckSquare },
+      { id: 'nav-clients', label: 'Clients', sub: 'CRM et relation commerciale', to: '/clients', group: 'Navigation', icon: UsersRound },
+      { id: 'nav-planning', label: 'Planning', sub: 'Calendrier des engagements', to: '/planning', group: 'Navigation', icon: CalendarDays },
     ];
     if (canManage) {
       base.push(
         { id: 'nav-quotes', label: 'Devis', sub: 'Générer et suivre les devis', to: '/devis', group: 'Navigation', icon: FileText },
+        { id: 'nav-reports', label: 'Rapports', sub: 'Analyse et statistiques', to: '/rapports', group: 'Navigation', icon: LayoutDashboard },
         { id: 'action-task', label: 'Nouvelle tâche', sub: 'Créer une tâche', to: '/taches?new=1', group: 'Actions rapides', icon: CheckSquare },
         { id: 'action-quote', label: 'Nouveau devis', sub: 'Ouvrir l’éditeur de devis', to: '/devis/nouveau', group: 'Actions rapides', icon: FileText },
       );
