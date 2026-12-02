@@ -24,7 +24,7 @@ const TABS: Array<{ key: Tab; label: string; description: string; icon: typeof B
   { key: 'account', label: 'Compte & sécurité', description: 'Profil et mot de passe', icon: ShieldCheck },
 ];
 
-const CURRENCIES = ['MAD', 'EUR', 'USD', 'GBP', 'CHF', 'AED', 'SAR'];
+const CURRENCIES = ['FCFA', 'EUR', 'USD', 'GBP', 'CHF', 'AED', 'SAR'];
 
 export default function Settings() {
   const navigate = useNavigate();

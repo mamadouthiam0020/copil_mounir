@@ -7,7 +7,7 @@ export function toDate(value?: string | null): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export function formatMoney(value: number | null | undefined, compact = false, currency = 'MAD'): string {
+export function formatMoney(value: number | null | undefined, compact = false, currency = 'FCFA'): string {
   const amount = Number(value) || 0;
   if (compact) {
     if (Math.abs(amount) >= 1_000_000) return `${(amount / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M ${currency}`;

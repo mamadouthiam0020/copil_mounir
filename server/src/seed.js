@@ -51,7 +51,7 @@ function buildSettings(now = nowISO()) {
       payment_terms: '30 jours net à compter de la date de facturation.',
       delivery_days: `Entre 15 et 45 jours selon le programme (${year}).`,
     },
-    currency: 'MAD',
+    currency: 'FCFA',
     created_at: now,
     updated_at: now,
   };
@@ -547,6 +547,15 @@ export async function prepareStartupData() {
   if (!existingSettings) {
     await collection('settings').insertOne(buildSettings(now));
     console.log('  Seed: configuration globale initialisée.');
+  } else {
+    // Bascule les configurations existantes de l'ancienne devise vers le FCFA.
+    const migrated = await collection('settings').updateOne(
+      { id: 'global', currency: 'MAD' },
+      { $set: { currency: 'FCFA', updated_at: now } },
+    );
+    if (migrated.modifiedCount > 0) {
+      console.log('  Config: devise migrée de MAD vers FCFA.');
+    }
   }
 
   await bootstrapAdmin(now);

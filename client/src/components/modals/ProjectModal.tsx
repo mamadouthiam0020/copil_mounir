@@ -252,7 +252,7 @@ export function ProjectModal({ open, onClose, project, defaultClientId, onSaved,
                   <input className="input" type="date" value={form.due_date} onChange={(e) => set('due_date', e.target.value)} />
                 </div>
                 <div>
-                  <label className="label">Budget estimatif (MAD)</label>
+                  <label className="label">Budget estimatif (FCFA)</label>
                   <input className="input" type="number" min={0} step={1000} value={form.budget} onChange={(e) => set('budget', e.target.value)} />
                 </div>
                 <div>

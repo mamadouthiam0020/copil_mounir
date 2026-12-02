@@ -186,7 +186,7 @@ export default function Reports() {
               <ComposedChart data={data.monthlyRevenue} margin={{ top: 6, right: 8, left: -12, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EDF1F7" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10 }} tickFormatter={(value) => formatMoney(Number(value), true).replace(' MAD', '')} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10 }} tickFormatter={(value) => formatMoney(Number(value), true).replace(/\s+[A-Z]{3,4}$/, '')} />
                 <Tooltip
                   contentStyle={tooltipStyle}
                   formatter={(value: number, name: string) => [formatMoney(value), name === 'ht' ? 'CA HT' : 'CA TTC']}

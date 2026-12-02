@@ -221,6 +221,6 @@ deploy/nginx.conf   reverse proxy HTTPS
 - Les PDF de devis sont générés côté client (jsPDF) et téléchargés en A4 aux couleurs de la marque.
 - L’impression ouvre une fenêtre autonome avec feuille de style dédiée.
 - L’export CSV utilise un BOM UTF-8 et le séparateur `;` pour Excel francophone.
-- Le code source est organisé par domaine ; les montants sont stockés en MAD mais la devise est configurable.
+- Le code source est organisé par domaine ; les montants sont stockés en FCFA mais la devise reste configurable.
 - Les comptes de démonstration ne doivent jamais être conservés tels quels en production : créez vos propres comptes.
 - En cas de compromission, faites pivoter `JWT_SECRET` et `AUDIT_SECRET` : la rotation de `JWT_SECRET` invalide toutes les sessions existantes.

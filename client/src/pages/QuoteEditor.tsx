@@ -137,7 +137,7 @@ const escapeHtml = (value: unknown) => String(value ?? '')
   .replace(/[\u202F\u00A0]/g, ' ');
 
 function openPrintView(quote: Quote, settings: AppSettings) {
-  const currency = settings.currency || 'MAD';
+  const currency = settings.currency || 'FCFA';
   const money = (value: number) => `${(Number(value) || 0)
     .toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     .replace(/[\u202F\u00A0]/g, ' ')} ${currency}`;
